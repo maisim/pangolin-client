@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# pytest
+.pytest_cache/
+
+# mypy
+.mypy_cache/
+
+# ruff
+.ruff_cache/
+
+# uv
+.uv/
+
+# IDE
+.vscode/
+.idea/
+
+# Node (prettier hook)
+node_modules/
+
+# Secrets
+*.enc.json
+secrets.plain.json
+
+# Local CI caches
+.uv-cache/
+.prek-cache/
