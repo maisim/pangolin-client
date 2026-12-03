@@ -85,8 +85,14 @@ except PangolinAPIError as e:
 
 ## CLI
 
+This CLI automates the **Pangolin Integration API**. It installs the command `pangolin-api`,
+not `pangolin`: the official [Pangolin CLI](https://github.com/fosrl/cli) is the network client
+that connects machines to Pangolin (`pangolin login`, `pangolin up`, services, companion mode).
+Both can be used together: create the machine-client credentials with
+`pangolin-api client ensure`, then connect with the official client.
+
 ```
-Usage: pangolin [OPTIONS] COMMAND [ARGS]...
+Usage: pangolin-api [OPTIONS] COMMAND [ARGS]...
 
 Commands:
   site           Manage sites (Newt tunnels)
@@ -103,77 +109,77 @@ Commands:
 
 ```bash
 # List all sites
-pangolin site list
+pangolin-api site list
 
 # Create a site (auto-generates Newt credentials)
-pangolin site create --name acme-dev
+pangolin-api site create --name acme-dev
 
 # Get or create by niceId (idempotent — safe to call repeatedly)
-pangolin site ensure --name acme-dev --nice-id acme-dev
+pangolin-api site ensure --name acme-dev --nice-id acme-dev
 
 # Get a site by niceId
-pangolin site get --nice-id acme-dev
+pangolin-api site get --nice-id acme-dev
 
 # Delete a site
-pangolin site delete 42 --yes
+pangolin-api site delete 42 --yes
 ```
 
 ### Resources
 
 ```bash
-pangolin resource list
-pangolin resource create --name "Acme Odoo" --domain dom-123 --subdomain acme-dev
-pangolin resource get --nice-id acme-odoo
-pangolin resource delete 7 --yes
+pangolin-api resource list
+pangolin-api resource create --name "Acme Odoo" --domain dom-123 --subdomain acme-dev
+pangolin-api resource get --nice-id acme-odoo
+pangolin-api resource delete 7 --yes
 ```
 
 ### Targets
 
 ```bash
 # Add a backend target to a resource
-pangolin target create --resource 7 --site 42 --ip odoo --port 8069
+pangolin-api target create --resource 7 --site 42 --ip odoo --port 8069
 
 # List targets for a resource
-pangolin target list 7
+pangolin-api target list 7
 ```
 
 ### Blueprints
 
 ```bash
 # Apply a YAML or JSON blueprint
-pangolin blueprint apply --file build/pangolin/blueprint.yaml
-pangolin blueprint list
+pangolin-api blueprint apply --file build/pangolin/blueprint.yaml
+pangolin-api blueprint list
 ```
 
 ### Domains
 
 ```bash
-pangolin domain list
+pangolin-api domain list
 ```
 
 ### Site resources
 
 ```bash
-pangolin site-resource list
+pangolin-api site-resource list
 
 # Expose an SSH endpoint through the site
-pangolin site-resource ensure --name "Odoo SSH" --nice-id acme-odoo-ssh --site 42 \
+pangolin-api site-resource ensure --name "Odoo SSH" --nice-id acme-odoo-ssh --site 42 \
     --destination odoo --destination-port 22 --alias ssh.acme.foundry.internal
 
-pangolin site-resource get --alias ssh.acme.foundry.internal
+pangolin-api site-resource get --alias ssh.acme.foundry.internal
 ```
 
 ### Roles
 
 ```bash
-pangolin role ensure --name acme-dev --allow-ssh --ssh-sudo-mode commands \
+pangolin-api role ensure --name acme-dev --allow-ssh --ssh-sudo-mode commands \
     --ssh-sudo-command "systemctl restart odoo"
 ```
 
 ### Machine clients
 
 ```bash
-pangolin client ensure --name gitlab-acme-dev
+pangolin-api client ensure --name gitlab-acme-dev
 ```
 
 ## GitLab CI/CD
@@ -188,8 +194,8 @@ configure-pangolin:
   image: python:3.12-slim
   script:
     - pip install pangolin-client
-    - pangolin site ensure --name "$CI_ENVIRONMENT_SLUG" --nice-id "$INSTANCE_NAME"
-    - pangolin blueprint apply -f build/pangolin/blueprint.yaml
+    - pangolin-api site ensure --name "$CI_ENVIRONMENT_SLUG" --nice-id "$INSTANCE_NAME"
+    - pangolin-api blueprint apply -f build/pangolin/blueprint.yaml
   variables:
     PANGOLIN_API_KEY: $PANGOLIN_API_KEY # secret CI variable
 
@@ -198,8 +204,8 @@ teardown-pangolin:
   when: manual
   script:
     - pip install pangolin-client
-    - SITE_ID=$(pangolin site get --nice-id "$INSTANCE_NAME" | python3 -c "import sys,json; print(json.load(sys.stdin)['site_id'])")
-    - pangolin site delete "$SITE_ID" --yes
+    - SITE_ID=$(pangolin-api site get --nice-id "$INSTANCE_NAME" | python3 -c "import sys,json; print(json.load(sys.stdin)['site_id'])")
+    - pangolin-api site delete "$SITE_ID" --yes
   variables:
     PANGOLIN_API_KEY: $PANGOLIN_API_KEY
 ```

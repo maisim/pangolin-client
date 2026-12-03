@@ -1,6 +1,6 @@
 [project]
 name = "pangolin-client"
-version = "0.1.0"
+version = "0.1.1"
 description = "Python client and CLI for the Pangolin Integration API"
 authors = [
     { name = "Simon Maillard", email = "simon@ogesta.fr" }
@@ -36,7 +36,7 @@ Issues = "https://github.com/maisim/pangolin-client/issues"
 Changelog = "https://github.com/maisim/pangolin-client/releases"
 
 [project.scripts]
-pangolin = "pangolin_client.cli:app"
+pangolin-api = "pangolin_client.cli:app"
 
 [build-system]
 requires = ["hatchling"]

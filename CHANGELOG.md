@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Rename the CLI command from `pangolin` to `pangolin-api` to avoid colliding with the official
+  Pangolin network client (`fosrl/cli`). The Python API is unchanged.
+
 ## 0.1.0
 
 First public release.

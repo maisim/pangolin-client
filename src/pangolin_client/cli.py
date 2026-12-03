@@ -7,30 +7,30 @@ Configuration via environment variables:
   PANGOLIN_ORG_ID    Default organisation ID
 
 Usage examples:
-  pangolin site list
-  pangolin site create --name acme-dev --nice-id acme-dev
-  pangolin site get --nice-id acme-dev
-  pangolin site delete 42
+  pangolin-api site list
+  pangolin-api site create --name acme-dev --nice-id acme-dev
+  pangolin-api site get --nice-id acme-dev
+  pangolin-api site delete 42
 
-  pangolin resource list
-  pangolin resource create --name "Acme Odoo" --domain my-domain --subdomain acme-dev
-  pangolin resource get --nice-id acme-dev-odoo
-  pangolin resource delete 7
+  pangolin-api resource list
+  pangolin-api resource create --name "Acme Odoo" --domain my-domain --subdomain acme-dev
+  pangolin-api resource get --nice-id acme-dev-odoo
+  pangolin-api resource delete 7
 
-  pangolin target create --resource 7 --site 42 --ip odoo --port 8069
+  pangolin-api target create --resource 7 --site 42 --ip odoo --port 8069
 
-  pangolin blueprint apply --file blueprint.yaml
-  pangolin blueprint apply --file blueprint.json
+  pangolin-api blueprint apply --file blueprint.yaml
+  pangolin-api blueprint apply --file blueprint.json
 
-  pangolin domain list
+  pangolin-api domain list
 
-  pangolin site-resource list
-  pangolin site-resource ensure --name "Odoo SSH" --nice-id acme-odoo-ssh --site 42 \
+  pangolin-api site-resource list
+  pangolin-api site-resource ensure --name "Odoo SSH" --nice-id acme-odoo-ssh --site 42 \
       --destination odoo --destination-port 22 --alias ssh.acme.foundry.internal
-  pangolin site-resource get --alias ssh.acme.foundry.internal
-  pangolin role ensure --name acme-dev --allow-ssh --ssh-sudo-mode commands \
+  pangolin-api site-resource get --alias ssh.acme.foundry.internal
+  pangolin-api role ensure --name acme-dev --allow-ssh --ssh-sudo-mode commands \
       --ssh-sudo-command "systemctl restart odoo"
-  pangolin client ensure --name gitlab-acme-dev
+  pangolin-api client ensure --name gitlab-acme-dev
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ from pangolin_client.models import (
 )
 
 app = typer.Typer(
-    name="pangolin",
+    name="pangolin-api",
     help="Pangolin Integration API CLI",
     no_args_is_help=True,
 )

@@ -22,6 +22,13 @@ def _credentials() -> list[str]:
     return ["--api-url", "https://api.example.com/v1", "--api-key", "test-key"]
 
 
+def test_command_name_is_pangolin_api():
+    """
+    The command avoids colliding with the official `pangolin` network client.
+    """
+    assert app.info.name == "pangolin-api"
+
+
 def test_root_help_lists_every_command_group():
     result = runner.invoke(app, ["--help"])
 
