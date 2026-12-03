@@ -5,7 +5,7 @@
 > **Packaging status**: this repository is the source of truth and is public. Install the latest
 > release from PyPI; while the project is alpha, pin the version you use.
 
-Python client library and CLI for the [Pangolin Integration API](https://docs.pangolin.net/integrate/overview) v1.
+Python client library and CLI for the [Pangolin Integration API](https://docs.pangolin.net/manage/integration-api) v1.
 
 [![CI](https://github.com/maisim/pangolin-client/actions/workflows/python-publish.yml/badge.svg)](https://github.com/maisim/pangolin-client/actions/workflows/python-publish.yml)
 [![PyPI](https://img.shields.io/pypi/v/pangolin-client)](https://pypi.org/project/pangolin-client/)
@@ -86,7 +86,8 @@ except PangolinAPIError as e:
 ## CLI
 
 This CLI automates the **Pangolin Integration API**. It installs the command `pangolin-api`,
-not `pangolin`: the official [Pangolin CLI](https://github.com/fosrl/cli) is the network client
+not `pangolin`: the official [Pangolin CLI](https://docs.pangolin.net/manage/clients/platforms/cli)
+([source](https://github.com/fosrl/cli)) is the network client
 that connects machines to Pangolin (`pangolin login`, `pangolin up`, services, companion mode).
 Both can be used together: create the machine-client credentials with
 `pangolin-api client ensure`, then connect with the official client.

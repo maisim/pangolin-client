@@ -27,6 +27,14 @@ job uses Trusted Publishing (OIDC) with the `pypi` environment.
 
 - `main` is the development branch. Package versions are independent SemVer; no version branch is
   maintained for this package today.
+- Check the external links in `README.md` before tagging: a dead link is frozen in the published
+  PyPI description. For example:
+
+  ```bash
+  curl -L -s -o /dev/null -w "%{http_code} %{url_effective}\n" \
+    https://docs.pangolin.net/manage/integration-api
+  ```
+
 - Never re-tag a published version: PyPI cannot overwrite it. If an artifact is wrong, yank the
   version and release the next patch.
 - A re-run of the same tag is safe: the PyPI publish uses `skip-existing`, and the GitHub Release

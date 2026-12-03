@@ -1,6 +1,6 @@
 [project]
 name = "pangolin-client"
-version = "0.1.1"
+version = "0.1.2"
 description = "Python client and CLI for the Pangolin Integration API"
 authors = [
     { name = "Simon Maillard", email = "simon@ogesta.fr" }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Fix the Integration API documentation link in the README. No API change.
+
 ## 0.1.1
 
 - Rename the CLI command from `pangolin` to `pangolin-api` to avoid colliding with the official
