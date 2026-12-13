@@ -4,6 +4,8 @@ Unit tests for PangolinClient using respx to mock HTTP calls.
 
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 import respx
@@ -54,6 +56,7 @@ RESOURCE_RESPONSE = {
         "fullDomain": "acme-dev.odoo.example.com",
         "enabled": True,
         "sso": False,
+        "passwordId": None,
     }
 }
 
@@ -205,6 +208,17 @@ def test_list_resources(client):
     assert len(resources) == 1
     assert resources[0].resource_id == 7
     assert resources[0].sso is False
+    assert resources[0].password_id is None
+
+
+@respx.mock
+def test_list_resources_parses_password_id(client):
+    data = {**RESOURCE_RESPONSE["data"], "passwordId": 3}
+    respx.get(f"{BASE_URL}/org/my-org/resources").mock(
+        return_value=httpx.Response(200, json={"data": {"resources": [data]}})
+    )
+    resources = client.list_resources("my-org")
+    assert resources[0].password_id == 3
 
 
 @respx.mock
@@ -224,6 +238,24 @@ def test_update_resource(client):
     resource = client.update_resource(7, UpdateResourceRequest(sso=True))
     assert resource.resource_id == 7
     assert resource.sso is True
+
+
+@respx.mock
+def test_set_resource_password(client):
+    route = respx.post(f"{BASE_URL}/resource/7/password").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    client.set_resource_password(7, "s3cret")
+    assert json.loads(route.calls.last.request.content) == {"password": "s3cret"}  # pragma: allowlist secret
+
+
+@respx.mock
+def test_remove_resource_password(client):
+    route = respx.post(f"{BASE_URL}/resource/7/password").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    client.set_resource_password(7, None)
+    assert json.loads(route.calls.last.request.content) == {"password": None}
 
 
 # ---------------------------------------------------------------------------
