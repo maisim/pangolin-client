@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- Accept a null `sso` value from the API and expose it as `False`. A newly created resource
+  returns null until an access policy is set.
+
 ## 0.1.3
 
 - Add `PangolinClient.update_resource` and `UpdateResourceRequest` to reconcile SSO and
