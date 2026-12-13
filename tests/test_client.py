@@ -258,6 +258,34 @@ def test_remove_resource_password(client):
     assert json.loads(route.calls.last.request.content) == {"password": None}
 
 
+@respx.mock
+def test_list_resource_whitelist(client):
+    respx.get(f"{BASE_URL}/resource/7/whitelist").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "whitelist": [
+                        {"email": "alice@example.com"},
+                        {"email": "*@acme.example"},
+                    ]
+                }
+            },
+        )
+    )
+    emails = client.list_resource_whitelist(7)
+    assert emails == ("alice@example.com", "*@acme.example")
+
+
+@respx.mock
+def test_set_resource_whitelist(client):
+    route = respx.post(f"{BASE_URL}/resource/7/whitelist").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    client.set_resource_whitelist(7, ["alice@example.com", "*@acme.example"])
+    assert json.loads(route.calls.last.request.content) == {"emails": ["alice@example.com", "*@acme.example"]}
+
+
 # ---------------------------------------------------------------------------
 # Targets
 # ---------------------------------------------------------------------------

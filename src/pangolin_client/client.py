@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import base64
 import json
+from collections.abc import Iterable
 from typing import Any
 
 import httpx
@@ -267,6 +268,26 @@ class PangolinClient:
             "POST",
             f"/resource/{resource_id}/password",
             json_body={"password": password},
+        )
+
+    def list_resource_whitelist(self, resource_id: int) -> tuple[str, ...]:
+        """
+        Return the email whitelist of a resource, preserving the server's order.
+        """
+        data = self._request("GET", f"/resource/{resource_id}/whitelist")
+        return tuple(item["email"] for item in data["data"]["whitelist"])
+
+    def set_resource_whitelist(self, resource_id: int, emails: Iterable[str]) -> None:
+        """
+        Replace the resource email whitelist.
+
+        Pangolin lowercases the addresses and validates exact or ``*@domain`` wildcard
+        emails. An empty iterable clears the whitelist.
+        """
+        self._request(
+            "POST",
+            f"/resource/{resource_id}/whitelist",
+            json_body={"emails": list(emails)},
         )
 
     def delete_resource(self, resource_id: int) -> None:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+- Add `PangolinClient.list_resource_whitelist` and `set_resource_whitelist`.
+
 ## 0.1.5
 
 - Add `PangolinClient.set_resource_password` and expose `Resource.password_id`.
