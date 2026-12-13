@@ -158,6 +158,7 @@ class Resource(BaseModel):
     full_domain: str | None = None
     enabled: bool = True
     sso: bool = False
+    password_id: int | None = None
 
     @classmethod
     def from_api(cls, data: dict[str, Any]) -> Resource:
@@ -170,6 +171,7 @@ class Resource(BaseModel):
             full_domain=data.get("fullDomain"),
             enabled=data.get("enabled", True),
             sso=bool(data.get("sso") or False),
+            password_id=data.get("passwordId"),
         )
 
 

@@ -257,6 +257,18 @@ class PangolinClient:
         data = self._request("POST", f"/resource/{resource_id}", json_body=req.to_api())
         return Resource.from_api(data["data"])
 
+    def set_resource_password(self, resource_id: int, password: str | None) -> None:
+        """
+        Set or remove the resource password.
+
+        + password: plain password to hash on the server; ``None`` removes it.
+        """
+        self._request(
+            "POST",
+            f"/resource/{resource_id}/password",
+            json_body={"password": password},
+        )
+
     def delete_resource(self, resource_id: int) -> None:
         """
         Delete a resource.

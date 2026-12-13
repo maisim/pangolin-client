@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- Add `PangolinClient.set_resource_password` and expose `Resource.password_id`.
+- Remove the resource password by passing `None`.
+
 ## 0.1.4
 
 - Accept a null `sso` value from the API and expose it as `False`. A newly created resource

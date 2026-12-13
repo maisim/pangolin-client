@@ -66,6 +66,9 @@ with PangolinClient(base_url="https://api.pangolin.example.com/v1", api_key="<yo
     # Require Pangolin SSO (the create endpoint has no auth field)
     client.update_resource(resource.resource_id, UpdateResourceRequest(sso=True))
 
+    # Or set a resource password (the value is hashed by Pangolin)
+    client.set_resource_password(resource.resource_id, "<resource-password>")
+
     # Add a backend target pointing to the Odoo container inside the Newt tunnel
     target = client.create_target(
         resource.resource_id,
