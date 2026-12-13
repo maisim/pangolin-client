@@ -486,6 +486,32 @@ class Role(BaseModel):
         )
 
 
+class OrgUser(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="allow")
+
+    user_id: str
+    username: str
+    email: str | None = None
+    name: str | None = None
+    type: str | None = None
+    idp_id: int | None = None
+    idp_name: str | None = None
+    is_admin: bool | None = None
+
+    @classmethod
+    def from_api(cls, data: dict[str, Any]) -> OrgUser:
+        return cls(
+            user_id=data["userId"],
+            username=data["username"],
+            email=data.get("email"),
+            name=data.get("name"),
+            type=data.get("type"),
+            idp_id=data.get("idpId"),
+            idp_name=data.get("idpName"),
+            is_admin=data.get("isAdmin"),
+        )
+
+
 # ---------------------------------------------------------------------------
 # Machine Clients (OLM)
 # ---------------------------------------------------------------------------

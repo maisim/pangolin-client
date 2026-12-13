@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Add resource role and user grant helpers: list/add/remove roles and users.
+- Add `PangolinClient.get_org_user_by_username` and the `OrgUser` model.
+
 ## 0.1.6
 
 - Add `PangolinClient.list_resource_whitelist` and `set_resource_whitelist`.

@@ -42,6 +42,7 @@ from pangolin_client.models import (
     CreateSiteResourceRequest,
     CreateTargetRequest,
     Domain,
+    OrgUser,
     Resource,
     Role,
     Site,
@@ -289,6 +290,76 @@ class PangolinClient:
             f"/resource/{resource_id}/whitelist",
             json_body={"emails": list(emails)},
         )
+
+    def list_resource_roles(self, resource_id: int) -> tuple[Role, ...]:
+        """
+        Return the roles granted on a resource.
+        """
+        data = self._request("GET", f"/resource/{resource_id}/roles")
+        return tuple(Role.from_api(role) for role in data["data"]["roles"])
+
+    def add_role_to_resource(self, resource_id: int, role_id: int) -> None:
+        """
+        Add a role to a resource.
+        """
+        self._request(
+            "POST",
+            f"/resource/{resource_id}/roles/add",
+            json_body={"roleId": role_id},
+        )
+
+    def remove_role_from_resource(self, resource_id: int, role_id: int) -> None:
+        """
+        Remove a role from a resource.
+        """
+        self._request(
+            "POST",
+            f"/resource/{resource_id}/roles/remove",
+            json_body={"roleId": role_id},
+        )
+
+    def list_resource_users(self, resource_id: int) -> tuple[OrgUser, ...]:
+        """
+        Return the users granted on a resource.
+        """
+        data = self._request("GET", f"/resource/{resource_id}/users")
+        return tuple(OrgUser.from_api(user) for user in data["data"]["users"])
+
+    def add_user_to_resource(self, resource_id: int, user_id: str) -> None:
+        """
+        Add a user to a resource.
+        """
+        self._request(
+            "POST",
+            f"/resource/{resource_id}/users/add",
+            json_body={"userId": user_id},
+        )
+
+    def remove_user_from_resource(self, resource_id: int, user_id: str) -> None:
+        """
+        Remove a user from a resource.
+        """
+        self._request(
+            "POST",
+            f"/resource/{resource_id}/users/remove",
+            json_body={"userId": user_id},
+        )
+
+    def get_org_user_by_username(self, org_id: str, username: str) -> OrgUser | None:
+        """
+        Find an internal user in an organization by username.
+
+        Returns ``None`` when the user is not a member of the organization.
+        """
+        try:
+            data = self._request(
+                "GET",
+                f"/org/{org_id}/user-by-username",
+                params={"username": username},
+            )
+        except PangolinNotFoundError:
+            return None
+        return OrgUser.from_api(data["data"])
 
     def delete_resource(self, resource_id: int) -> None:
         """
