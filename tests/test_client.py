@@ -208,6 +208,16 @@ def test_list_resources(client):
 
 
 @respx.mock
+def test_list_resources_treats_null_sso_as_false(client):
+    data = {**RESOURCE_RESPONSE["data"], "sso": None}
+    respx.get(f"{BASE_URL}/org/my-org/resources").mock(
+        return_value=httpx.Response(200, json={"data": {"resources": [data]}})
+    )
+    resources = client.list_resources("my-org")
+    assert resources[0].sso is False
+
+
+@respx.mock
 def test_update_resource(client):
     updated = {**RESOURCE_RESPONSE["data"], "sso": True}
     respx.post(f"{BASE_URL}/resource/7").mock(return_value=httpx.Response(200, json={"data": updated}))

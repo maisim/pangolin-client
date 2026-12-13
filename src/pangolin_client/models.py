@@ -169,7 +169,7 @@ class Resource(BaseModel):
             subdomain=data.get("subdomain"),
             full_domain=data.get("fullDomain"),
             enabled=data.get("enabled", True),
-            sso=data.get("sso", False),
+            sso=bool(data.get("sso") or False),
         )
 
 
