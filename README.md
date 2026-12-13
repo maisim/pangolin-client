@@ -43,7 +43,13 @@ All commands and the client accept configuration via environment variables or ex
 ## Python API
 
 ```python
-from pangolin_client import PangolinClient, CreateSiteRequest, CreateResourceRequest, CreateTargetRequest
+from pangolin_client import (
+    PangolinClient,
+    CreateResourceRequest,
+    CreateSiteRequest,
+    CreateTargetRequest,
+    UpdateResourceRequest,
+)
 
 with PangolinClient(base_url="https://api.pangolin.example.com/v1", api_key="<your-api-key>") as client:
     # Create a Newt site — credentials are auto-generated
@@ -56,6 +62,9 @@ with PangolinClient(base_url="https://api.pangolin.example.com/v1", api_key="<yo
         CreateResourceRequest(name="Acme Odoo", domain_id="dom-123", subdomain="acme-dev"),
         nice_id="acme-odoo",
     )
+
+    # Require Pangolin SSO (the create endpoint has no auth field)
+    client.update_resource(resource.resource_id, UpdateResourceRequest(sso=True))
 
     # Add a backend target pointing to the Odoo container inside the Newt tunnel
     target = client.create_target(

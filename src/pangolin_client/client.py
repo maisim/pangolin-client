@@ -47,6 +47,7 @@ from pangolin_client.models import (
     SiteDefaults,
     SiteResource,
     Target,
+    UpdateResourceRequest,
     UpdateSiteResourceRequest,
 )
 
@@ -245,6 +246,16 @@ class PangolinClient:
             params={"pageSize": page_size, "page": page},
         )
         return [Resource.from_api(r) for r in data["data"]["resources"]]
+
+    def update_resource(self, resource_id: int, req: UpdateResourceRequest) -> Resource:
+        """
+        Partially update a resource (SSO, enabled).
+
+        The Integration API has no auth field on ``PUT /org/{orgId}/resource``, so access
+        controls are reconciled with this call after creation.
+        """
+        data = self._request("POST", f"/resource/{resource_id}", json_body=req.to_api())
+        return Resource.from_api(data["data"])
 
     def delete_resource(self, resource_id: int) -> None:
         """

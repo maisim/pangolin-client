@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Add `PangolinClient.update_resource` and `UpdateResourceRequest` to reconcile SSO and
+  enabled state after creation.
+- Expose `Resource.sso` from the API response.
+
 ## 0.1.2
 
 - Fix the Integration API documentation link in the README. No API change.

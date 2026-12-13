@@ -20,6 +20,7 @@ from pangolin_client.models import (
     SiteDefaults,
     SiteResource,
     Target,
+    UpdateResourceRequest,
     UpdateSiteResourceRequest,
 )
 
@@ -45,5 +46,6 @@ __all__ = [
     "SiteDefaults",
     "SiteResource",
     "Target",
+    "UpdateResourceRequest",
     "UpdateSiteResourceRequest",
 ]
