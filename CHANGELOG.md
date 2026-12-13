@@ -8,6 +8,8 @@
 ## 0.1.6
 
 - Add `PangolinClient.list_resource_whitelist` and `set_resource_whitelist`.
+- Enable the resource email whitelist policy through
+  `UpdateResourceRequest.email_whitelist_enabled`.
 
 ## 0.1.5
 

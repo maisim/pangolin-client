@@ -57,6 +57,7 @@ RESOURCE_RESPONSE = {
         "enabled": True,
         "sso": False,
         "passwordId": None,
+        "emailWhitelistEnabled": False,
     }
 }
 
@@ -209,6 +210,7 @@ def test_list_resources(client):
     assert resources[0].resource_id == 7
     assert resources[0].sso is False
     assert resources[0].password_id is None
+    assert resources[0].email_whitelist_enabled is False
 
 
 @respx.mock
@@ -219,6 +221,16 @@ def test_list_resources_parses_password_id(client):
     )
     resources = client.list_resources("my-org")
     assert resources[0].password_id == 3
+
+
+@respx.mock
+def test_list_resources_parses_email_whitelist_enabled(client):
+    data = {**RESOURCE_RESPONSE["data"], "emailWhitelistEnabled": True}
+    respx.get(f"{BASE_URL}/org/my-org/resources").mock(
+        return_value=httpx.Response(200, json={"data": {"resources": [data]}})
+    )
+    resources = client.list_resources("my-org")
+    assert resources[0].email_whitelist_enabled is True
 
 
 @respx.mock
@@ -466,6 +478,7 @@ def test_create_resource_request_to_api():
 def test_update_resource_request_to_api():
     assert UpdateResourceRequest(sso=True).to_api() == {"sso": True}
     assert UpdateResourceRequest(sso=False).to_api() == {"sso": False}
+    assert UpdateResourceRequest(email_whitelist_enabled=True).to_api() == {"emailWhitelistEnabled": True}
     assert UpdateResourceRequest().to_api() == {}
 
 
