@@ -157,6 +157,7 @@ class Resource(BaseModel):
     subdomain: str | None = None
     full_domain: str | None = None
     enabled: bool = True
+    sso: bool = False
 
     @classmethod
     def from_api(cls, data: dict[str, Any]) -> Resource:
@@ -168,7 +169,31 @@ class Resource(BaseModel):
             subdomain=data.get("subdomain"),
             full_domain=data.get("fullDomain"),
             enabled=data.get("enabled", True),
+            sso=data.get("sso", False),
         )
+
+
+class UpdateResourceRequest(BaseModel):
+    """
+    Partial update body for ``POST /resource/{resourceId}``.
+
+    + sso: require Pangolin SSO for the resource (``True``) or clear it
+      (``False``).
+    + enabled: enable or disable the resource.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    sso: bool | None = None
+    enabled: bool | None = None
+
+    def to_api(self) -> dict[str, Any]:
+        d: dict[str, Any] = {}
+        if self.sso is not None:
+            d["sso"] = self.sso
+        if self.enabled is not None:
+            d["enabled"] = self.enabled
+        return d
 
 
 class Target(BaseModel):

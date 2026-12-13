@@ -16,6 +16,7 @@ from pangolin_client.models import (
     CreateSiteRequest,
     CreateSiteResourceRequest,
     CreateTargetRequest,
+    UpdateResourceRequest,
 )
 
 BASE_URL = "https://api.pangolin.example.com/v1"
@@ -52,6 +53,7 @@ RESOURCE_RESPONSE = {
         "subdomain": "acme-dev",
         "fullDomain": "acme-dev.odoo.example.com",
         "enabled": True,
+        "sso": False,
     }
 }
 
@@ -202,6 +204,16 @@ def test_list_resources(client):
     resources = client.list_resources("my-org")
     assert len(resources) == 1
     assert resources[0].resource_id == 7
+    assert resources[0].sso is False
+
+
+@respx.mock
+def test_update_resource(client):
+    updated = {**RESOURCE_RESPONSE["data"], "sso": True}
+    respx.post(f"{BASE_URL}/resource/7").mock(return_value=httpx.Response(200, json={"data": updated}))
+    resource = client.update_resource(7, UpdateResourceRequest(sso=True))
+    assert resource.resource_id == 7
+    assert resource.sso is True
 
 
 # ---------------------------------------------------------------------------
@@ -279,6 +291,12 @@ def test_create_resource_request_to_api():
     assert d["domainId"] == "dom-1"
     assert d["subdomain"] == "odoo"
     assert d["http"] is True
+
+
+def test_update_resource_request_to_api():
+    assert UpdateResourceRequest(sso=True).to_api() == {"sso": True}
+    assert UpdateResourceRequest(sso=False).to_api() == {"sso": False}
+    assert UpdateResourceRequest().to_api() == {}
 
 
 def test_create_target_request_to_api():
