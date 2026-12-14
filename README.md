@@ -69,6 +69,13 @@ with PangolinClient(base_url="https://api.pangolin.example.com/v1", api_key="<yo
     # Or set a resource password (the value is hashed by Pangolin)
     client.set_resource_password(resource.resource_id, "<resource-password>")
 
+    # Or restrict access to an email whitelist (enable the policy first)
+    client.update_resource(resource.resource_id, UpdateResourceRequest(email_whitelist_enabled=True))
+    client.set_resource_whitelist(resource.resource_id, ["alice@example.com"])
+
+    # Or grant an organization role on the resource
+    client.add_role_to_resource(resource.resource_id, role_id=5)
+
     # Add a backend target pointing to the Odoo container inside the Newt tunnel
     target = client.create_target(
         resource.resource_id,

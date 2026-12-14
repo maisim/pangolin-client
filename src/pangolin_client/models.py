@@ -159,6 +159,7 @@ class Resource(BaseModel):
     enabled: bool = True
     sso: bool = False
     password_id: int | None = None
+    email_whitelist_enabled: bool = False
 
     @classmethod
     def from_api(cls, data: dict[str, Any]) -> Resource:
@@ -172,6 +173,7 @@ class Resource(BaseModel):
             enabled=data.get("enabled", True),
             sso=bool(data.get("sso") or False),
             password_id=data.get("passwordId"),
+            email_whitelist_enabled=bool(data.get("emailWhitelistEnabled") or False),
         )
 
 
@@ -182,12 +184,16 @@ class UpdateResourceRequest(BaseModel):
     + sso: require Pangolin SSO for the resource (``True``) or clear it
       (``False``).
     + enabled: enable or disable the resource.
+    + email_whitelist_enabled: enable or disable the resource email
+      whitelist policy. The whitelist entries can only be set while it is
+      enabled.
     """
 
     model_config = ConfigDict(frozen=True)
 
     sso: bool | None = None
     enabled: bool | None = None
+    email_whitelist_enabled: bool | None = None
 
     def to_api(self) -> dict[str, Any]:
         d: dict[str, Any] = {}
@@ -195,6 +201,8 @@ class UpdateResourceRequest(BaseModel):
             d["sso"] = self.sso
         if self.enabled is not None:
             d["enabled"] = self.enabled
+        if self.email_whitelist_enabled is not None:
+            d["emailWhitelistEnabled"] = self.email_whitelist_enabled
         return d
 
 
@@ -483,6 +491,32 @@ class Role(BaseModel):
             description=data.get("description"),
             is_admin=data.get("isAdmin"),
             allow_ssh=data.get("allowSsh"),
+        )
+
+
+class OrgUser(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="allow")
+
+    user_id: str
+    username: str
+    email: str | None = None
+    name: str | None = None
+    type: str | None = None
+    idp_id: int | None = None
+    idp_name: str | None = None
+    is_admin: bool | None = None
+
+    @classmethod
+    def from_api(cls, data: dict[str, Any]) -> OrgUser:
+        return cls(
+            user_id=data["userId"],
+            username=data["username"],
+            email=data.get("email"),
+            name=data.get("name"),
+            type=data.get("type"),
+            idp_id=data.get("idpId"),
+            idp_name=data.get("idpName"),
+            is_admin=data.get("isAdmin"),
         )
 
 

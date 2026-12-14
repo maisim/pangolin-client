@@ -57,6 +57,7 @@ RESOURCE_RESPONSE = {
         "enabled": True,
         "sso": False,
         "passwordId": None,
+        "emailWhitelistEnabled": False,
     }
 }
 
@@ -209,6 +210,7 @@ def test_list_resources(client):
     assert resources[0].resource_id == 7
     assert resources[0].sso is False
     assert resources[0].password_id is None
+    assert resources[0].email_whitelist_enabled is False
 
 
 @respx.mock
@@ -219,6 +221,16 @@ def test_list_resources_parses_password_id(client):
     )
     resources = client.list_resources("my-org")
     assert resources[0].password_id == 3
+
+
+@respx.mock
+def test_list_resources_parses_email_whitelist_enabled(client):
+    data = {**RESOURCE_RESPONSE["data"], "emailWhitelistEnabled": True}
+    respx.get(f"{BASE_URL}/org/my-org/resources").mock(
+        return_value=httpx.Response(200, json={"data": {"resources": [data]}})
+    )
+    resources = client.list_resources("my-org")
+    assert resources[0].email_whitelist_enabled is True
 
 
 @respx.mock
@@ -256,6 +268,134 @@ def test_remove_resource_password(client):
     )
     client.set_resource_password(7, None)
     assert json.loads(route.calls.last.request.content) == {"password": None}
+
+
+@respx.mock
+def test_list_resource_whitelist(client):
+    respx.get(f"{BASE_URL}/resource/7/whitelist").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "whitelist": [
+                        {"email": "alice@example.com"},
+                        {"email": "*@acme.example"},
+                    ]
+                }
+            },
+        )
+    )
+    emails = client.list_resource_whitelist(7)
+    assert emails == ("alice@example.com", "*@acme.example")
+
+
+@respx.mock
+def test_set_resource_whitelist(client):
+    route = respx.post(f"{BASE_URL}/resource/7/whitelist").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    client.set_resource_whitelist(7, ["alice@example.com", "*@acme.example"])
+    assert json.loads(route.calls.last.request.content) == {"emails": ["alice@example.com", "*@acme.example"]}
+
+
+@respx.mock
+def test_list_resource_roles(client):
+    respx.get(f"{BASE_URL}/resource/7/roles").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "roles": [
+                        {"roleId": 5, "name": "acme-dev", "isAdmin": False},
+                        {"roleId": 6, "name": "acme-admin", "isAdmin": True},
+                    ]
+                }
+            },
+        )
+    )
+    roles = client.list_resource_roles(7)
+    assert [role.name for role in roles] == ["acme-dev", "acme-admin"]
+    assert roles[0].role_id == 5
+
+
+@respx.mock
+def test_add_and_remove_resource_role(client):
+    add_route = respx.post(f"{BASE_URL}/resource/7/roles/add").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    remove_route = respx.post(f"{BASE_URL}/resource/7/roles/remove").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    client.add_role_to_resource(7, 5)
+    client.remove_role_from_resource(7, 5)
+    assert json.loads(add_route.calls.last.request.content) == {"roleId": 5}
+    assert json.loads(remove_route.calls.last.request.content) == {"roleId": 5}
+
+
+@respx.mock
+def test_list_resource_users(client):
+    respx.get(f"{BASE_URL}/resource/7/users").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "users": [
+                        {
+                            "userId": "u1",
+                            "username": "alice",
+                            "email": "alice@example.com",
+                            "type": "internal",
+                        }
+                    ]
+                }
+            },
+        )
+    )
+    users = client.list_resource_users(7)
+    assert users[0].user_id == "u1"
+    assert users[0].username == "alice"
+
+
+@respx.mock
+def test_add_and_remove_resource_user(client):
+    add_route = respx.post(f"{BASE_URL}/resource/7/users/add").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    remove_route = respx.post(f"{BASE_URL}/resource/7/users/remove").mock(
+        return_value=httpx.Response(200, json={"data": {}, "success": True})
+    )
+    client.add_user_to_resource(7, "u1")
+    client.remove_user_from_resource(7, "u1")
+    assert json.loads(add_route.calls.last.request.content) == {"userId": "u1"}
+    assert json.loads(remove_route.calls.last.request.content) == {"userId": "u1"}
+
+
+@respx.mock
+def test_get_org_user_by_username(client):
+    respx.get(f"{BASE_URL}/org/my-org/user-by-username").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "userId": "u1",
+                    "username": "alice",
+                    "email": "alice@example.com",
+                    "type": "internal",
+                }
+            },
+        )
+    )
+    user = client.get_org_user_by_username("my-org", "alice")
+    assert user is not None
+    assert user.user_id == "u1"
+
+
+@respx.mock
+def test_get_org_user_by_username_not_found(client):
+    respx.get(f"{BASE_URL}/org/my-org/user-by-username").mock(
+        return_value=httpx.Response(404, json={"message": "Not found"})
+    )
+    assert client.get_org_user_by_username("my-org", "missing") is None
 
 
 # ---------------------------------------------------------------------------
@@ -338,6 +478,7 @@ def test_create_resource_request_to_api():
 def test_update_resource_request_to_api():
     assert UpdateResourceRequest(sso=True).to_api() == {"sso": True}
     assert UpdateResourceRequest(sso=False).to_api() == {"sso": False}
+    assert UpdateResourceRequest(email_whitelist_enabled=True).to_api() == {"emailWhitelistEnabled": True}
     assert UpdateResourceRequest().to_api() == {}
 
 
